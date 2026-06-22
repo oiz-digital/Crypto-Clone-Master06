@@ -1,0 +1,760 @@
+# Zebvix Exchange - Prompt 3
+# Enterprise Matching Engine, Order Book, WebSocket & Trade Engine
+
+Continue the existing Zebvix Exchange project.
+
+Do NOT regenerate previous modules.
+
+Implement a production-grade enterprise Matching Engine, Order Book Engine, Trade Engine, Market Engine, and WebSocket Gateway.
+
+The architecture must be event-driven, low-latency, horizontally scalable, modular, and production-ready.
+
+Never generate fake orders, fake liquidity, fake trades, or market manipulation.
+
+----------------------------------------------------
+MATCHING ENGINE
+----------------------------------------------------
+
+Implement an enterprise-grade matching engine.
+
+Support
+
+• Limit Order
+• Market Order
+• Stop Order
+• Stop Limit
+• IOC
+• FOK
+• GTC
+• GTD
+• Post Only
+• Reduce Only (future ready)
+• Iceberg Placeholder
+• TWAP Placeholder
+• OCO Placeholder
+
+Support
+
+Partial Fill
+
+Full Fill
+
+Order Cancel
+
+Order Modify
+
+Self Trade Prevention
+
+Price-Time Priority (FIFO)
+
+Atomic Matching
+
+Trade Sequencing
+
+Idempotency
+
+High Concurrency
+
+----------------------------------------------------
+MATCHING FLOW
+----------------------------------------------------
+
+Incoming Order
+
+↓
+
+Validate
+
+↓
+
+Risk Engine
+
+↓
+
+Balance Check
+
+↓
+
+Market Status Check
+
+↓
+
+Matching Engine
+
+↓
+
+Trade Engine
+
+↓
+
+Ledger
+
+↓
+
+Wallet Update
+
+↓
+
+WebSocket Broadcast
+
+↓
+
+Database Persistence
+
+Everything must be event-driven.
+
+Never poll every second.
+
+Orders must be matched immediately after submission.
+
+----------------------------------------------------
+ORDER BOOK
+----------------------------------------------------
+
+Maintain an in-memory order book.
+
+Separate
+
+Bid Book
+
+Ask Book
+
+Best Bid
+
+Best Ask
+
+Spread
+
+Depth
+
+Price Levels
+
+Order Queue
+
+FIFO Queue
+
+Aggregate Volume
+
+Support
+
+BTCUSDT
+
+ETHUSDT
+
+BNBUSDT
+
+SOLUSDT
+
+XRPUSDT
+
+ADAUSDT
+
+Future unlimited markets.
+
+----------------------------------------------------
+ORDER BOOK LEVELS
+----------------------------------------------------
+
+Support
+
+Level 1
+
+Level 2
+
+Level 3
+
+Aggregated View
+
+Raw View
+
+Depth View
+
+Compressed View
+
+----------------------------------------------------
+ORDER BOOK OPERATIONS
+----------------------------------------------------
+
+Insert
+
+Delete
+
+Modify
+
+Move
+
+Match
+
+Aggregate
+
+Snapshot
+
+Incremental Update
+
+Recovery
+
+Replay
+
+----------------------------------------------------
+TRADE ENGINE
+----------------------------------------------------
+
+Generate
+
+Trade ID
+
+Execution ID
+
+Trade Timestamp
+
+Trade Sequence
+
+Maker
+
+Taker
+
+Maker Fee
+
+Taker Fee
+
+Fee Currency
+
+Trade Status
+
+Persist every trade.
+
+----------------------------------------------------
+MARKET ENGINE
+----------------------------------------------------
+
+Maintain
+
+Last Price
+
+Open
+
+High
+
+Low
+
+Close
+
+24H High
+
+24H Low
+
+24H Volume
+
+VWAP
+
+Spread
+
+Price Change
+
+Price Change %
+
+Market Status
+
+Trading Status
+
+----------------------------------------------------
+PRICE VALIDATION
+----------------------------------------------------
+
+Validate
+
+Tick Size
+
+Lot Size
+
+Min Quantity
+
+Max Quantity
+
+Min Price
+
+Max Price
+
+Decimal Precision
+
+Price Precision
+
+Quantity Precision
+
+----------------------------------------------------
+ORDER VALIDATION
+----------------------------------------------------
+
+Validate
+
+Balance
+
+Wallet
+
+Market Status
+
+Trading Enabled
+
+Symbol Enabled
+
+Order Size
+
+Price
+
+Quantity
+
+Order Type
+
+Time In Force
+
+----------------------------------------------------
+TRADE FEES
+----------------------------------------------------
+
+Architecture for
+
+Maker Fee
+
+Taker Fee
+
+VIP Fee
+
+Referral Discount
+
+Promotion Fee
+
+Coupon Placeholder
+
+Zero Fee Campaign Placeholder
+
+----------------------------------------------------
+RISK ENGINE
+----------------------------------------------------
+
+Before matching
+
+Check
+
+Available Balance
+
+Locked Balance
+
+Price Range
+
+Market Halt
+
+Circuit Breaker
+
+Maximum Order Size
+
+Minimum Order Size
+
+Fat Finger Protection
+
+Duplicate Orders
+
+Self Trade Prevention
+
+----------------------------------------------------
+MARKET SURVEILLANCE
+----------------------------------------------------
+
+Architecture Ready
+
+Wash Trading Detection
+
+Spoofing Detection
+
+Layering Detection
+
+Quote Stuffing Placeholder
+
+Pump Detection Placeholder
+
+Suspicious Trading Detection
+
+Abnormal Volume Detection
+
+----------------------------------------------------
+HEARTBEAT
+----------------------------------------------------
+
+Heartbeat exists ONLY for
+
+Connection Health
+
+Latency
+
+Synchronization
+
+Sequence Validation
+
+Checksum Validation
+
+Heartbeat Interval
+
+Configurable
+
+1 Second
+
+2 Seconds
+
+5 Seconds
+
+Heartbeat must NEVER
+
+Generate Orders
+
+Generate Trades
+
+Generate Liquidity
+
+Modify Order Book
+
+----------------------------------------------------
+SNAPSHOT
+----------------------------------------------------
+
+When client connects
+
+Send
+
+Full Order Book
+
+Sequence Number
+
+Server Timestamp
+
+Checksum
+
+Market Status
+
+Then continue incremental updates.
+
+----------------------------------------------------
+INCREMENTAL UPDATE
+----------------------------------------------------
+
+Broadcast only changed price levels.
+
+Never send complete order book repeatedly.
+
+Support delta updates.
+
+----------------------------------------------------
+SEQUENCE NUMBERS
+----------------------------------------------------
+
+Every event must include
+
+Sequence ID
+
+Timestamp
+
+Symbol
+
+Event Type
+
+Trade ID (if applicable)
+
+Detect missing sequence.
+
+Trigger automatic recovery.
+
+----------------------------------------------------
+CHECKSUM
+----------------------------------------------------
+
+Generate checksum for every order book update.
+
+Client validates checksum.
+
+If mismatch
+
+Request snapshot
+
+Resynchronize automatically.
+
+----------------------------------------------------
+WEBSOCKET GATEWAY
+----------------------------------------------------
+
+Dedicated WebSocket Server
+
+Authenticated Channels
+
+ticker
+
+orderbook
+
+depth
+
+trade
+
+orders
+
+portfolio
+
+wallet
+
+notification
+
+market
+
+admin
+
+----------------------------------------------------
+WEBSOCKET EVENTS
+----------------------------------------------------
+
+MarketTicker
+
+OrderBookUpdate
+
+TradeExecuted
+
+OrderCreated
+
+OrderUpdated
+
+OrderCancelled
+
+PortfolioUpdated
+
+WalletUpdated
+
+Notification
+
+Heartbeat
+
+Reconnect
+
+Snapshot
+
+Recovery
+
+----------------------------------------------------
+RECONNECT
+----------------------------------------------------
+
+Automatic Reconnect
+
+Resume Session
+
+Resume Sequence
+
+Resume Subscription
+
+Recover Missing Events
+
+----------------------------------------------------
+REDIS
+----------------------------------------------------
+
+Use Redis for
+
+Pub/Sub
+
+Market Cache
+
+Presence
+
+Session Cache
+
+Rate Limiter
+
+Temporary Order Cache
+
+WebSocket Broadcast
+
+Distributed Locks Placeholder
+
+----------------------------------------------------
+POSTGRESQL
+----------------------------------------------------
+
+Persist
+
+Orders
+
+Trades
+
+Executions
+
+Trade History
+
+Order History
+
+Audit Logs
+
+Market Statistics
+
+Ledger Entries
+
+Wallet Updates
+
+Never use Redis as permanent storage.
+
+----------------------------------------------------
+DATABASE TABLES
+----------------------------------------------------
+
+orders
+
+order_events
+
+order_book_snapshot
+
+order_book_delta
+
+trades
+
+trade_execution
+
+market_statistics
+
+ticker
+
+candles
+
+fees
+
+matching_logs
+
+risk_logs
+
+audit_logs
+
+Everything UUID.
+
+Indexes.
+
+Foreign Keys.
+
+Soft Delete.
+
+----------------------------------------------------
+API
+----------------------------------------------------
+
+/api/v1/order
+
+/api/v1/order/cancel
+
+/api/v1/order/modify
+
+/api/v1/orderbook
+
+/api/v1/trades
+
+/api/v1/ticker
+
+/api/v1/depth
+
+/api/v1/market
+
+/api/v1/ws/token
+
+Swagger Documentation.
+
+----------------------------------------------------
+ADMIN PANEL
+----------------------------------------------------
+
+Order Book Monitor
+
+Matching Engine Monitor
+
+Trades Monitor
+
+Market Status
+
+Trading Halt
+
+Circuit Breaker
+
+Symbol Enable
+
+Symbol Disable
+
+Fee Configuration
+
+Risk Configuration
+
+Order Replay
+
+Recovery
+
+Trade Logs
+
+----------------------------------------------------
+MONITORING
+----------------------------------------------------
+
+Orders Per Second
+
+Trades Per Second
+
+Messages Per Second
+
+Average Matching Latency
+
+Average API Latency
+
+Average WebSocket Latency
+
+CPU
+
+RAM
+
+Redis
+
+Database
+
+Queue
+
+WebSocket Connections
+
+Market Statistics
+
+----------------------------------------------------
+PERFORMANCE TARGET
+----------------------------------------------------
+
+Ultra Low Latency
+
+Memory Optimized
+
+Lock-Free Design where practical
+
+Horizontal Scaling Ready
+
+Multi-Core Ready
+
+Thread Safe
+
+Efficient Memory Allocation
+
+High Throughput
+
+Millions of Open Orders Ready
+
+Millions of Users Ready
+
+----------------------------------------------------
+IMPORTANT
+----------------------------------------------------
+
+Generate enterprise production code only.
+
+Never use fake market activity.
+
+Never fabricate order books.
+
+Never fabricate liquidity.
+
+Never fabricate trades.
+
+Follow Clean Architecture, SOLID Principles, DDD, Repository Pattern, Event-Driven Design, CQRS-ready architecture, and production-grade coding standards.
+
+The implementation must be ready for future clustering, high availability, and global-scale deployment while integrating seamlessly with the existing Zebvix Exchange project.

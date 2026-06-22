@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyAccessToken, extractBearerToken, getUserById, touchSession } from "../lib/auth";
 
-export interface AuthRequest extends Request {
+export interface AuthRequest extends Request<Record<string, string>> {
   userId?: string;
   userRole?: string;
   sessionId?: string;

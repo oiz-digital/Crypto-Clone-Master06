@@ -1,0 +1,230 @@
+----------------------------------------------------
+ADMIN EXCHANGE CONTROL CENTER
+----------------------------------------------------
+
+Everything must be configurable from the Admin Panel without changing code.
+
+Exchange Settings
+
+• Exchange Name
+• Logo
+• Favicon
+• Theme
+• Maintenance Mode
+• Registration Enable/Disable
+• Login Enable/Disable
+• Trading Enable/Disable
+• Deposit Enable/Disable
+• Withdrawal Enable/Disable
+• KYC Enable/Disable
+• Referral Enable/Disable
+• Earn Enable/Disable
+• AI Trading Enable/Disable
+• Futures Placeholder
+• Margin Placeholder
+• Copy Trading Placeholder
+
+----------------------------------------------------
+MARKET MANAGEMENT
+----------------------------------------------------
+
+Admin can
+
+• Add Coin
+• Remove Coin
+• Enable Coin
+• Disable Coin
+• Add Trading Pair
+• Remove Trading Pair
+• Enable Pair
+• Disable Pair
+• Change Tick Size
+• Change Lot Size
+• Change Min Order
+• Change Max Order
+• Change Min Withdrawal
+• Change Withdrawal Fee
+• Change Deposit Confirmation
+• Trading Schedule
+• Trading Halt
+• Maintenance Symbol
+
+----------------------------------------------------
+MATCHING ENGINE SETTINGS
+----------------------------------------------------
+
+Admin can configure
+
+• Matching Enable
+• Matching Disable
+• Heartbeat Interval
+• Snapshot Interval
+• Order Book Depth
+• Max Open Orders
+• Max Orders Per User
+• Max Orders Per Second
+• Max Trades Per Second
+• Circuit Breaker %
+• Price Protection %
+• Slippage Protection
+• Self Trade Prevention
+• Fat Finger Protection
+• Market Protection
+
+----------------------------------------------------
+FEE MANAGEMENT
+----------------------------------------------------
+
+Configure
+
+• Maker Fee
+• Taker Fee
+• VIP Fee
+• Referral Discount
+• Deposit Fee
+• Withdrawal Fee
+• Internal Transfer Fee
+• Trading Fee Campaign
+• Zero Fee Promotion
+
+----------------------------------------------------
+WALLET MANAGEMENT
+----------------------------------------------------
+
+Admin can
+
+• Enable Deposit
+• Disable Deposit
+• Enable Withdrawal
+• Disable Withdrawal
+• Freeze Wallet
+• Unfreeze Wallet
+• Credit Balance
+• Debit Balance
+• Lock Balance
+• Unlock Balance
+• Treasury Settings
+
+----------------------------------------------------
+RISK SETTINGS
+----------------------------------------------------
+
+Configure
+
+• Maximum Daily Orders
+• Maximum Order Value
+• Maximum Withdrawal
+• Risk Score Threshold
+• Auto Freeze
+• Auto Ban
+• Suspicious Activity Rules
+
+----------------------------------------------------
+SMTP SETTINGS
+----------------------------------------------------
+
+Configure
+
+• Hostinger SMTP
+• Gmail SMTP
+• Custom SMTP
+• Sender Name
+• Sender Email
+• Port
+• SSL/TLS
+• Test Email
+
+----------------------------------------------------
+SMS SETTINGS
+----------------------------------------------------
+
+Configure
+
+• SMS Provider
+• API URL
+• API Key
+• Sender ID
+• OTP Length
+• Retry
+• Test SMS
+
+----------------------------------------------------
+WEBSOCKET SETTINGS
+----------------------------------------------------
+
+Configure
+
+• Heartbeat Interval
+• Compression
+• Ping Timeout
+• Reconnect Timeout
+• Maximum Connections
+• Maximum Subscriptions
+
+----------------------------------------------------
+API SETTINGS
+----------------------------------------------------
+
+Configure
+
+• API Rate Limit
+• IP Whitelist
+• Allowed Origins
+• API Version
+• JWT Expiry
+• Refresh Expiry
+
+----------------------------------------------------
+SECURITY SETTINGS
+----------------------------------------------------
+
+Configure
+
+• Password Policy
+• Login Attempts
+• Lock Duration
+• OTP Expiry
+• Session Expiry
+• Device Limit
+• Country Block
+• IP Block
+• Maintenance Login
+
+----------------------------------------------------
+CMS SETTINGS
+----------------------------------------------------
+
+Manage
+
+• Homepage Banner
+• Popup
+• Notice
+• Blog
+• FAQ
+• Terms
+• Privacy
+• Risk Disclosure
+• Footer
+• Social Links
+
+----------------------------------------------------
+MONITORING
+----------------------------------------------------
+
+Real-time Dashboard
+
+• Online Users
+• API Requests/sec
+• Orders/sec
+• Trades/sec
+• WebSocket Connections
+• CPU
+• RAM
+• PostgreSQL
+• Redis
+• Queue
+• Matching Engine Status
+• Wallet Status
+• Exchange Health
+
+Everything must be editable from the Admin Panel with role-based permissions, audit logs, version history, and instant application of changes without restarting the server whenever possible.

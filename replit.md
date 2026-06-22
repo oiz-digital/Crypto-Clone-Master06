@@ -1,45 +1,67 @@
-# [Project name]
+# Zebvix Exchange
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-featured crypto trading platform with enterprise-grade authentication, security, KYC, session management, and an admin panel.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
+- `pnpm run typecheck:libs` — rebuild lib declarations (run after schema changes)
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `SESSION_SECRET` — JWT signing secret
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- API: Express 5 + Helmet + CORS
 - DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
+- Email: Nodemailer (Hostinger SMTP, configured in admin settings)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite + TypeScript
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/db/src/schema/users.ts` — all user-related tables (users, sessions, devices, email_otp, mobile_otp, password_history, kyc, api_keys, login_history, security_events, notifications, refresh_tokens)
+- `lib/db/src/schema/settings.ts` — exchange settings (SMTP config, password policy, OTP config, rate limits, session config), audit_logs
+- `artifacts/api-server/src/routes/auth.ts` — auth routes (register, login, logout, refresh, OTP, email change, deactivate)
+- `artifacts/api-server/src/routes/user.ts` — user routes (profile, security, sessions, devices, API keys, login history)
+- `artifacts/api-server/src/routes/admin.ts` — admin routes (users, security management, settings, audit logs)
+- `artifacts/api-server/src/routes/kyc.ts` — KYC routes (submit, review, admin approval)
+- `artifacts/api-server/src/lib/auth.ts` — JWT, session, device tracking, risk engine, OTP generation
+- `artifacts/api-server/src/lib/email.ts` — Nodemailer SMTP email service with HTML templates
+- `artifacts/api-server/src/lib/password-policy.ts` — configurable password policy, password history
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT is hand-rolled (HS256) using Node crypto — no external JWT library
+- SMTP config stored in exchange_settings DB row (no env vars) — configurable via admin panel at runtime
+- Password policy is DB-driven and cached 60s — admin can change without restart
+- Devices are fingerprinted by browser+OS+platform hash — sessions link to devices
+- Risk score is computed at login time and stored in login_history for audit
+- All DB tables use UUID primary keys and support soft-delete or deactivation
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Zebvix Exchange features:
+- Full crypto trading (spot orders, order book, trades)
+- Enterprise authentication: register, login, logout, refresh, email/mobile verification, forgot/reset password, change email
+- OTP system: email OTP for 5 purposes (verification, login, withdrawal, security, email change)
+- Session management: view active sessions, terminate individual or all sessions
+- Device tracking: trusted devices, new device detection, device termination
+- API key management: create/manage keys with permissions (read, trade, withdrawal) and IP whitelist
+- KYC system: multi-step (personal info, address, documents) with admin review and approval
+- Security center: security score, risk score, recent activity dashboard
+- Admin panel: user management (lock/unlock/reset), security event monitoring, KYC admin review, configurable SMTP/password policy/OTP settings
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After changing `lib/db/src/schema/*.ts`, run `pnpm run typecheck:libs` before running api-server typecheck
+- SMTP must be configured in admin settings (`/api/v1/admin/settings` PATCH with `smtpConfig`) before emails send
+- Password policy changes take up to 60s to propagate (in-memory cache)
+- All DB tables need `pnpm --filter @workspace/db run push` after schema changes
+- The `kycLevelEnum` in schema must match `kycLevel` column type — both are now proper enums
 
-## Pointers
+## User preferences
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+_Populate as you build._

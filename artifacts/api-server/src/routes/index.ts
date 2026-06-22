@@ -7,6 +7,7 @@ import orderRouter from "./order";
 import tradeRouter from "./trade";
 import walletRouter from "./wallet";
 import adminRouter from "./admin";
+import kycRouter from "./kyc";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use("/v1/order", orderRouter);
 router.use("/v1/trade", tradeRouter);
 router.use("/v1/wallet", walletRouter);
 router.use("/v1/admin", adminRouter);
+router.use("/v1/kyc", kycRouter);
 
 export default router;

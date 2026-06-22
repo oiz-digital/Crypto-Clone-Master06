@@ -29,7 +29,7 @@ router.get("/tickers", async (_req: Request, res: Response): Promise<void> => {
 });
 
 // GET /api/v1/market/ticker/:symbol
-router.get("/ticker/:symbol", async (req: Request, res: Response): Promise<void> => {
+router.get("/ticker/:symbol", async (req: Request<Record<string, string>>, res: Response): Promise<void> => {
   const [ticker] = await db.select().from(tickersTable).where(eq(tickersTable.symbol, req.params.symbol.toUpperCase())).limit(1);
   if (!ticker) { res.status(404).json({ error: "Not found" }); return; }
   res.json({
@@ -42,7 +42,7 @@ router.get("/ticker/:symbol", async (req: Request, res: Response): Promise<void>
 });
 
 // GET /api/v1/market/orderbook/:symbol
-router.get("/orderbook/:symbol", async (req: Request, res: Response): Promise<void> => {
+router.get("/orderbook/:symbol", async (req: Request<Record<string, string>>, res: Response): Promise<void> => {
   const symbol = req.params.symbol.toUpperCase();
   const limit = parseInt(req.query.limit as string) || 20;
   const [ticker] = await db.select().from(tickersTable).where(eq(tickersTable.symbol, symbol)).limit(1);
@@ -61,7 +61,7 @@ router.get("/orderbook/:symbol", async (req: Request, res: Response): Promise<vo
 });
 
 // GET /api/v1/market/trades/:symbol
-router.get("/trades/:symbol", async (req: Request, res: Response): Promise<void> => {
+router.get("/trades/:symbol", async (req: Request<Record<string, string>>, res: Response): Promise<void> => {
   const symbol = req.params.symbol.toUpperCase();
   const limit = parseInt(req.query.limit as string) || 50;
   const trades = await db.select().from(publicTradesTable)
@@ -73,7 +73,7 @@ router.get("/trades/:symbol", async (req: Request, res: Response): Promise<void>
 });
 
 // GET /api/v1/market/candles/:symbol
-router.get("/candles/:symbol", async (req: Request, res: Response): Promise<void> => {
+router.get("/candles/:symbol", async (req: Request<Record<string, string>>, res: Response): Promise<void> => {
   const symbol = req.params.symbol.toUpperCase();
   const interval = (req.query.interval as string) || "1h";
   const limit = parseInt(req.query.limit as string) || 100;
