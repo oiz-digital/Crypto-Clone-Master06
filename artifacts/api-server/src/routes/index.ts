@@ -1,8 +1,22 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import authRouter from "./auth";
+import userRouter from "./user";
+import marketRouter from "./market";
+import orderRouter from "./order";
+import tradeRouter from "./trade";
+import walletRouter from "./wallet";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use("/v1/auth", authRouter);
+router.use("/v1/user", userRouter);
+router.use("/v1/market", marketRouter);
+router.use("/v1/order", orderRouter);
+router.use("/v1/trade", tradeRouter);
+router.use("/v1/wallet", walletRouter);
+router.use("/v1/admin", adminRouter);
 
 export default router;

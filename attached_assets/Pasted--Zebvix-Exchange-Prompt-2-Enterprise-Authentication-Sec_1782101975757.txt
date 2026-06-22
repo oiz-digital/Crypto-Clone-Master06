@@ -1,0 +1,593 @@
+# Zebvix Exchange - Prompt 2
+# Enterprise Authentication, Security & Identity System
+
+Continue the existing Zebvix Exchange project.
+
+Do NOT regenerate previous modules.
+
+Only implement the complete Enterprise Authentication, Security, Identity, Session Management and KYC System.
+
+The implementation must be production-ready, scalable, modular, secure and enterprise-grade.
+
+----------------------------------------------------
+AUTHENTICATION
+----------------------------------------------------
+
+Implement
+
+• Register
+• Login
+• Logout
+• Refresh Token
+• Email Verification
+• Mobile Verification
+• Forgot Password
+• Reset Password
+• Change Password
+• Change Email
+• Change Mobile
+• Account Activation
+• Account Deactivation
+• Account Recovery
+
+----------------------------------------------------
+LOGIN METHODS
+----------------------------------------------------
+
+Support
+
+Email + Password
+
+Mobile + OTP
+
+Username + Password
+
+Future Placeholder
+
+Google Login
+
+Apple Login
+
+Passkey Login
+
+----------------------------------------------------
+PASSWORD POLICY
+----------------------------------------------------
+
+Configurable from Admin
+
+Minimum Length
+
+Maximum Length
+
+Uppercase Required
+
+Lowercase Required
+
+Number Required
+
+Special Character Required
+
+Password Expiry
+
+Password History
+
+Prevent Weak Passwords
+
+Prevent Common Passwords
+
+----------------------------------------------------
+EMAIL OTP
+----------------------------------------------------
+
+Hostinger SMTP
+
+Configurable
+
+OTP Length
+
+Expiry
+
+Retry
+
+Maximum Attempts
+
+Resend Timer
+
+Templates
+
+Verification
+
+Login OTP
+
+Withdrawal OTP
+
+Security OTP
+
+----------------------------------------------------
+MOBILE OTP
+----------------------------------------------------
+
+Provider configurable
+
+API URL
+
+API Key
+
+Sender ID
+
+OTP Length
+
+Retry
+
+Expiry
+
+Verification
+
+Login OTP
+
+Withdrawal OTP
+
+----------------------------------------------------
+JWT
+----------------------------------------------------
+
+Access Token
+
+Refresh Token
+
+Rotation
+
+Blacklist
+
+Expiration
+
+Token Revocation
+
+Secure Cookies Placeholder
+
+----------------------------------------------------
+SESSION MANAGEMENT
+----------------------------------------------------
+
+Maintain
+
+Active Sessions
+
+Login Devices
+
+Browser
+
+OS
+
+IP Address
+
+Country
+
+City
+
+Timezone
+
+Login Time
+
+Last Activity
+
+Logout Device
+
+Logout All Devices
+
+Session Expiry
+
+Session Refresh
+
+----------------------------------------------------
+DEVICE MANAGEMENT
+----------------------------------------------------
+
+Track
+
+Device Name
+
+Browser
+
+Operating System
+
+Platform
+
+IP Address
+
+Country
+
+City
+
+Fingerprint Placeholder
+
+Trusted Device
+
+New Device Detection
+
+----------------------------------------------------
+LOGIN HISTORY
+----------------------------------------------------
+
+Store
+
+Successful Login
+
+Failed Login
+
+Logout
+
+Password Change
+
+Security Changes
+
+OTP Verification
+
+New Device
+
+Timestamp
+
+IP
+
+Location
+
+----------------------------------------------------
+ACCOUNT SECURITY
+----------------------------------------------------
+
+Email Verification
+
+Mobile Verification
+
+Password Status
+
+Security Score
+
+Device Trust
+
+Session Count
+
+Last Login
+
+Last Password Change
+
+Risk Score
+
+----------------------------------------------------
+GOOGLE AUTHENTICATOR
+----------------------------------------------------
+
+Placeholder Ready
+
+Enable
+
+Disable
+
+QR Code
+
+Recovery Codes
+
+Verification
+
+----------------------------------------------------
+PASSKEY
+----------------------------------------------------
+
+Placeholder Ready
+
+FIDO2 Architecture
+
+WebAuthn Ready
+
+----------------------------------------------------
+API KEY MANAGEMENT
+----------------------------------------------------
+
+Create API Key
+
+Secret
+
+Permissions
+
+Read Only
+
+Trading
+
+Withdrawal Placeholder
+
+IP Whitelist
+
+Disable
+
+Delete
+
+Usage Logs
+
+----------------------------------------------------
+SECURITY CENTER
+----------------------------------------------------
+
+Dashboard
+
+Security Score
+
+Risk Score
+
+Recent Activity
+
+Sessions
+
+Devices
+
+Password
+
+Email
+
+Mobile
+
+API Keys
+
+2FA
+
+----------------------------------------------------
+KYC
+----------------------------------------------------
+
+Architecture Ready
+
+Personal Information
+
+Address
+
+PAN Placeholder
+
+Aadhaar Placeholder
+
+Passport Placeholder
+
+Driving License Placeholder
+
+Selfie Placeholder
+
+OCR Placeholder
+
+Face Match Placeholder
+
+Liveness Placeholder
+
+Admin Review
+
+Approval
+
+Reject
+
+Reason
+
+Status
+
+----------------------------------------------------
+USER PROFILE
+----------------------------------------------------
+
+Avatar
+
+Full Name
+
+Username
+
+Country
+
+Language
+
+Timezone
+
+Currency
+
+Date Format
+
+Profile Completion
+
+----------------------------------------------------
+ADMIN SECURITY
+----------------------------------------------------
+
+Manage
+
+Users
+
+Sessions
+
+Devices
+
+Login History
+
+Failed Logins
+
+Security Events
+
+Account Lock
+
+Unlock
+
+Reset Password
+
+Reset 2FA
+
+Reset API Keys
+
+----------------------------------------------------
+RATE LIMITING
+----------------------------------------------------
+
+Registration
+
+Login
+
+Forgot Password
+
+OTP
+
+API
+
+WebSocket
+
+Admin Login
+
+Configurable
+
+----------------------------------------------------
+PROTECTION
+----------------------------------------------------
+
+SQL Injection Protection
+
+XSS Protection
+
+CSRF Protection
+
+Replay Protection
+
+JWT Validation
+
+Input Validation
+
+Output Encoding
+
+Secure Headers
+
+Helmet
+
+CORS
+
+----------------------------------------------------
+RISK ENGINE
+----------------------------------------------------
+
+Detect
+
+Multiple Failed Logins
+
+Impossible Travel
+
+Multiple Devices
+
+VPN Placeholder
+
+TOR Placeholder
+
+Brute Force
+
+Credential Stuffing Placeholder
+
+Suspicious Activity
+
+Generate Risk Score
+
+----------------------------------------------------
+AUDIT LOGS
+----------------------------------------------------
+
+Log Everything
+
+Register
+
+Login
+
+Logout
+
+Password Change
+
+Email Change
+
+Phone Change
+
+KYC
+
+Admin Actions
+
+Security Events
+
+API Key Events
+
+----------------------------------------------------
+DATABASE
+----------------------------------------------------
+
+Create enterprise tables
+
+users
+
+sessions
+
+devices
+
+login_history
+
+email_otp
+
+mobile_otp
+
+password_reset
+
+refresh_tokens
+
+api_keys
+
+kyc
+
+security_logs
+
+audit_logs
+
+Everything
+
+UUID
+
+Indexes
+
+Foreign Keys
+
+Soft Delete
+
+Created At
+
+Updated At
+
+----------------------------------------------------
+UI
+----------------------------------------------------
+
+Premium Design
+
+Dark Theme
+
+Light Theme
+
+Glassmorphism
+
+Responsive
+
+Desktop
+
+Tablet
+
+Mobile
+
+Professional Animations
+
+----------------------------------------------------
+IMPORTANT
+----------------------------------------------------
+
+Generate real production code only.
+
+No demo code.
+
+No mock logic.
+
+No fake authentication.
+
+No placeholder implementations except explicitly marked future placeholders.
+
+Follow enterprise coding standards and integrate seamlessly with the existing Zebvix Exchange architecture.

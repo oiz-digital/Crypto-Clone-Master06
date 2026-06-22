@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Zebvix Exchange API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: user
+    description: User operations
+  - name: market
+    description: Market data
+  - name: order
+    description: Order management
+  - name: trade
+    description: Trade history
+  - name: wallet
+    description: Wallet operations
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,1006 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────
+  /v1/auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshInput"
+      responses:
+        "200":
+          description: New tokens
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /v1/auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Send password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── USER ───────────────────────────────────────────────
+  /v1/user/me:
+    get:
+      operationId: getMe
+      tags: [user]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /v1/user/profile:
+    patch:
+      operationId: updateProfile
+      tags: [user]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /v1/user/security:
+    get:
+      operationId: getSecuritySettings
+      tags: [user]
+      summary: Get security settings
+      responses:
+        "200":
+          description: Security settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecuritySettings"
+
+  /v1/user/change-password:
+    post:
+      operationId: changePassword
+      tags: [user]
+      summary: Change password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/user/api-keys:
+    get:
+      operationId: listApiKeys
+      tags: [user]
+      summary: List API keys
+      responses:
+        "200":
+          description: API keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKey"
+    post:
+      operationId: createApiKey
+      tags: [user]
+      summary: Create API key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiKeyInput"
+      responses:
+        "201":
+          description: Created API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKey"
+
+  /v1/user/api-keys/{keyId}:
+    delete:
+      operationId: deleteApiKey
+      tags: [user]
+      summary: Delete API key
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/user/notifications:
+    get:
+      operationId: listNotifications
+      tags: [user]
+      summary: List notifications
+      parameters:
+        - name: unread
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationList"
+
+  /v1/user/notifications/{notifId}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [user]
+      summary: Mark notification as read
+      parameters:
+        - name: notifId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/user/referral:
+    get:
+      operationId: getReferralInfo
+      tags: [user]
+      summary: Get referral info
+      responses:
+        "200":
+          description: Referral info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralInfo"
+
+  /v1/user/login-history:
+    get:
+      operationId: getLoginHistory
+      tags: [user]
+      summary: Get login history
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Login history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginHistoryList"
+
+  # ─── MARKET ─────────────────────────────────────────────
+  /v1/market/coins:
+    get:
+      operationId: listCoins
+      tags: [market]
+      summary: List all coins
+      responses:
+        "200":
+          description: Coins list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coin"
+
+  /v1/market/pairs:
+    get:
+      operationId: listPairs
+      tags: [market]
+      summary: List trading pairs
+      responses:
+        "200":
+          description: Trading pairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TradingPair"
+
+  /v1/market/tickers:
+    get:
+      operationId: listTickers
+      tags: [market]
+      summary: Get all tickers (24h stats)
+      responses:
+        "200":
+          description: Tickers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticker"
+
+  /v1/market/ticker/{symbol}:
+    get:
+      operationId: getTicker
+      tags: [market]
+      summary: Get ticker for a symbol
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticker data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticker"
+
+  /v1/market/orderbook/{symbol}:
+    get:
+      operationId: getOrderBook
+      tags: [market]
+      summary: Get order book
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Order book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderBook"
+
+  /v1/market/trades/{symbol}:
+    get:
+      operationId: getRecentTrades
+      tags: [market]
+      summary: Get recent trades for a symbol
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Recent trades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicTrade"
+
+  /v1/market/candles/{symbol}:
+    get:
+      operationId: getCandles
+      tags: [market]
+      summary: Get OHLCV candle data
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: interval
+          in: query
+          schema:
+            type: string
+            default: "1h"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Candle data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candle"
+
+  /v1/market/overview:
+    get:
+      operationId: getMarketOverview
+      tags: [market]
+      summary: Market overview stats
+      responses:
+        "200":
+          description: Market overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketOverview"
+
+  /v1/market/trending:
+    get:
+      operationId: getTrendingCoins
+      tags: [market]
+      summary: Get trending, top gainers, top losers
+      responses:
+        "200":
+          description: Trending data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendingData"
+
+  # ─── ORDER ──────────────────────────────────────────────
+  /v1/order:
+    post:
+      operationId: placeOrder
+      tags: [order]
+      summary: Place a new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/order/open:
+    get:
+      operationId: listOpenOrders
+      tags: [order]
+      summary: List open orders
+      parameters:
+        - name: symbol
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Open orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /v1/order/history:
+    get:
+      operationId: listOrderHistory
+      tags: [order]
+      summary: Order history
+      parameters:
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Order history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderHistoryList"
+
+  /v1/order/{orderId}:
+    get:
+      operationId: getOrder
+      tags: [order]
+      summary: Get order details
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    delete:
+      operationId: cancelOrder
+      tags: [order]
+      summary: Cancel order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ─── TRADE ──────────────────────────────────────────────
+  /v1/trade/history:
+    get:
+      operationId: listTradeHistory
+      tags: [trade]
+      summary: User trade history
+      parameters:
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Trade history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeHistoryList"
+
+  # ─── WALLET ─────────────────────────────────────────────
+  /v1/wallet/balances:
+    get:
+      operationId: getWalletBalances
+      tags: [wallet]
+      summary: Get wallet balances
+      responses:
+        "200":
+          description: Balances
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletBalances"
+
+  /v1/wallet/transactions:
+    get:
+      operationId: listWalletTransactions
+      tags: [wallet]
+      summary: Wallet transaction history
+      parameters:
+        - name: coin
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletTransactionList"
+
+  /v1/wallet/transfer:
+    post:
+      operationId: walletTransfer
+      tags: [wallet]
+      summary: Transfer between spot and funding wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferInput"
+      responses:
+        "200":
+          description: Transfer done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /v1/wallet/portfolio:
+    get:
+      operationId: getPortfolio
+      tags: [wallet]
+      summary: Get portfolio summary
+      responses:
+        "200":
+          description: Portfolio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+
+  # ─── ADMIN ──────────────────────────────────────────────
+  /v1/admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Admin dashboard stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /v1/admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: List all users
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+
+  /v1/admin/users/{userId}:
+    get:
+      operationId: adminGetUser
+      tags: [admin]
+      summary: Get user details
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Update user status
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+
+  /v1/admin/orders:
+    get:
+      operationId: adminListOrders
+      tags: [admin]
+      summary: List all orders
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderHistoryList"
+
+  /v1/admin/trades:
+    get:
+      operationId: adminListTrades
+      tags: [admin]
+      summary: List all trades
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: symbol
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trades
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeHistoryList"
+
+  /v1/admin/coins:
+    get:
+      operationId: adminListCoins
+      tags: [admin]
+      summary: List coins for admin
+      responses:
+        "200":
+          description: Coins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coin"
+    post:
+      operationId: adminCreateCoin
+      tags: [admin]
+      summary: Create coin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoinInput"
+      responses:
+        "201":
+          description: Created coin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coin"
+
+  /v1/admin/pairs:
+    get:
+      operationId: adminListPairs
+      tags: [admin]
+      summary: List trading pairs for admin
+      responses:
+        "200":
+          description: Pairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TradingPair"
+    post:
+      operationId: adminCreatePair
+      tags: [admin]
+      summary: Create trading pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairInput"
+      responses:
+        "201":
+          description: Created pair
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradingPair"
+
+  /v1/admin/analytics:
+    get:
+      operationId: getAdminAnalytics
+      tags: [admin]
+      summary: Revenue and trade analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            default: "7d"
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics"
+
+  /v1/admin/settings:
+    get:
+      operationId: getExchangeSettings
+      tags: [admin]
+      summary: Get exchange settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeSettings"
+    patch:
+      operationId: updateExchangeSettings
+      tags: [admin]
+      summary: Update exchange settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeSettings"
+
+  /v1/admin/audit-logs:
+    get:
+      operationId: getAuditLogs
+      tags: [admin]
+      summary: Get audit logs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: action
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogList"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1045,941 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    # ─── AUTH SCHEMAS ────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [email, password, firstName, lastName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        referralCode:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    RefreshInput:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    ForgotPasswordInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordInput:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 8
+
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    # ─── USER SCHEMAS ────────────────────────────────────────
+    UserProfile:
+      type: object
+      required: [id, email, firstName, lastName, role, status, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [user, admin, superadmin]
+        status:
+          type: string
+          enum: [active, suspended, banned]
+        kycStatus:
+          type: string
+          enum: [none, pending, approved, rejected]
+        twoFactorEnabled:
+          type: boolean
+        referralCode:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ProfileUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+
+    SecuritySettings:
+      type: object
+      required: [twoFactorEnabled, emailNotifications]
+      properties:
+        twoFactorEnabled:
+          type: boolean
+        emailNotifications:
+          type: boolean
+        withdrawalConfirmation:
+          type: boolean
+        loginAlerts:
+          type: boolean
+
+    ChangePasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+
+    ApiKey:
+      type: object
+      required: [id, name, permissions, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        keyPrefix:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        lastUsedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ApiKeyInput:
+      type: object
+      required: [name, permissions]
+      properties:
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+
+    Notification:
+      type: object
+      required: [id, title, message, type, read, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [trade, order, wallet, security, system]
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationList:
+      type: object
+      required: [data, total, unreadCount]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        total:
+          type: integer
+        unreadCount:
+          type: integer
+
+    ReferralInfo:
+      type: object
+      required: [referralCode, referralUrl, totalReferrals, totalEarnings]
+      properties:
+        referralCode:
+          type: string
+        referralUrl:
+          type: string
+        totalReferrals:
+          type: integer
+        totalEarnings:
+          type: string
+
+    LoginHistory:
+      type: object
+      required: [id, ip, device, location, success, createdAt]
+      properties:
+        id:
+          type: string
+        ip:
+          type: string
+        device:
+          type: string
+        location:
+          type: ["string", "null"]
+        success:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    LoginHistoryList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoginHistory"
+        total:
+          type: integer
+
+    # ─── MARKET SCHEMAS ──────────────────────────────────────
+    Coin:
+      type: object
+      required: [id, symbol, name, isActive]
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        isBase:
+          type: boolean
+        isQuote:
+          type: boolean
+        minWithdrawal:
+          type: string
+        withdrawalFee:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CoinInput:
+      type: object
+      required: [symbol, name]
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        isBase:
+          type: boolean
+        isQuote:
+          type: boolean
+        minWithdrawal:
+          type: string
+        withdrawalFee:
+          type: string
+
+    TradingPair:
+      type: object
+      required: [id, symbol, baseCoin, quoteCoin, isActive]
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        baseCoin:
+          type: string
+        quoteCoin:
+          type: string
+        minOrderSize:
+          type: string
+        maxOrderSize:
+          type: string
+        tickSize:
+          type: string
+        stepSize:
+          type: string
+        takerFee:
+          type: string
+        makerFee:
+          type: string
+        isActive:
+          type: boolean
+
+    PairInput:
+      type: object
+      required: [baseCoin, quoteCoin]
+      properties:
+        baseCoin:
+          type: string
+        quoteCoin:
+          type: string
+        minOrderSize:
+          type: string
+        maxOrderSize:
+          type: string
+        tickSize:
+          type: string
+        stepSize:
+          type: string
+        takerFee:
+          type: string
+        makerFee:
+          type: string
+
+    Ticker:
+      type: object
+      required: [symbol, lastPrice, priceChange, priceChangePercent, highPrice, lowPrice, volume, quoteVolume]
+      properties:
+        symbol:
+          type: string
+        lastPrice:
+          type: string
+        priceChange:
+          type: string
+        priceChangePercent:
+          type: string
+        highPrice:
+          type: string
+        lowPrice:
+          type: string
+        volume:
+          type: string
+        quoteVolume:
+          type: string
+        bidPrice:
+          type: string
+        askPrice:
+          type: string
+        openPrice:
+          type: string
+        closePrice:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    OrderBook:
+      type: object
+      required: [symbol, bids, asks, lastUpdateId]
+      properties:
+        symbol:
+          type: string
+        bids:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        asks:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        lastUpdateId:
+          type: integer
+
+    PublicTrade:
+      type: object
+      required: [id, price, quantity, side, executedAt]
+      properties:
+        id:
+          type: string
+        price:
+          type: string
+        quantity:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        executedAt:
+          type: string
+          format: date-time
+
+    Candle:
+      type: object
+      required: [openTime, open, high, low, close, volume, closeTime]
+      properties:
+        openTime:
+          type: integer
+        open:
+          type: string
+        high:
+          type: string
+        low:
+          type: string
+        close:
+          type: string
+        volume:
+          type: string
+        closeTime:
+          type: integer
+
+    MarketOverview:
+      type: object
+      required: [totalMarketCap, totalVolume24h, totalPairs, totalCoins, btcDominance]
+      properties:
+        totalMarketCap:
+          type: string
+        totalVolume24h:
+          type: string
+        totalPairs:
+          type: integer
+        totalCoins:
+          type: integer
+        btcDominance:
+          type: string
+
+    TrendingData:
+      type: object
+      required: [trending, topGainers, topLosers]
+      properties:
+        trending:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ticker"
+        topGainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ticker"
+        topLosers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ticker"
+
+    # ─── ORDER SCHEMAS ───────────────────────────────────────
+    OrderInput:
+      type: object
+      required: [symbol, side, type, quantity]
+      properties:
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [limit, market, stop_limit]
+        quantity:
+          type: string
+        price:
+          type: ["string", "null"]
+        stopPrice:
+          type: ["string", "null"]
+        timeInForce:
+          type: string
+          enum: [GTC, IOC, FOK]
+          default: GTC
+
+    Order:
+      type: object
+      required: [id, symbol, side, type, status, quantity, executedQty, createdAt]
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [limit, market, stop_limit]
+        status:
+          type: string
+          enum: [open, partially_filled, filled, cancelled, rejected]
+        quantity:
+          type: string
+        price:
+          type: ["string", "null"]
+        stopPrice:
+          type: ["string", "null"]
+        executedQty:
+          type: string
+        avgPrice:
+          type: ["string", "null"]
+        timeInForce:
+          type: string
+        fee:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    OrderHistoryList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        total:
+          type: integer
+
+    # ─── TRADE SCHEMAS ───────────────────────────────────────
+    UserTrade:
+      type: object
+      required: [id, orderId, symbol, side, price, quantity, fee, feeCoin, executedAt]
+      properties:
+        id:
+          type: string
+        orderId:
+          type: string
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        price:
+          type: string
+        quantity:
+          type: string
+        fee:
+          type: string
+        feeCoin:
+          type: string
+        executedAt:
+          type: string
+          format: date-time
+
+    TradeHistoryList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserTrade"
+        total:
+          type: integer
+
+    # ─── WALLET SCHEMAS ──────────────────────────────────────
+    Balance:
+      type: object
+      required: [coin, available, locked, frozen, total]
+      properties:
+        coin:
+          type: string
+        coinName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        available:
+          type: string
+        locked:
+          type: string
+        frozen:
+          type: string
+        total:
+          type: string
+        usdtValue:
+          type: string
+
+    WalletBalances:
+      type: object
+      required: [spot, funding, totalUsdtValue]
+      properties:
+        spot:
+          type: array
+          items:
+            $ref: "#/components/schemas/Balance"
+        funding:
+          type: array
+          items:
+            $ref: "#/components/schemas/Balance"
+        totalUsdtValue:
+          type: string
+
+    WalletTransaction:
+      type: object
+      required: [id, coin, type, amount, status, createdAt]
+      properties:
+        id:
+          type: string
+        coin:
+          type: string
+        type:
+          type: string
+          enum: [deposit, withdrawal, transfer, fee, trade]
+        amount:
+          type: string
+        fee:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed, failed, cancelled]
+        txHash:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    WalletTransactionList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WalletTransaction"
+        total:
+          type: integer
+
+    TransferInput:
+      type: object
+      required: [coin, amount, fromWallet, toWallet]
+      properties:
+        coin:
+          type: string
+        amount:
+          type: string
+        fromWallet:
+          type: string
+          enum: [spot, funding]
+        toWallet:
+          type: string
+          enum: [spot, funding]
+
+    PortfolioAsset:
+      type: object
+      required: [coin, coinName, quantity, usdtValue, pnl, pnlPercent]
+      properties:
+        coin:
+          type: string
+        coinName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        quantity:
+          type: string
+        avgBuyPrice:
+          type: string
+        currentPrice:
+          type: string
+        usdtValue:
+          type: string
+        pnl:
+          type: string
+        pnlPercent:
+          type: string
+
+    Portfolio:
+      type: object
+      required: [totalValue, totalPnl, totalPnlPercent, assets]
+      properties:
+        totalValue:
+          type: string
+        totalPnl:
+          type: string
+        totalPnlPercent:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortfolioAsset"
+
+    # ─── ADMIN SCHEMAS ───────────────────────────────────────
+    AdminDashboard:
+      type: object
+      required: [totalUsers, activeUsers, totalVolume24h, totalRevenue24h, openOrders, totalTrades, totalPairs]
+      properties:
+        totalUsers:
+          type: integer
+        activeUsers:
+          type: integer
+        newUsersToday:
+          type: integer
+        totalVolume24h:
+          type: string
+        totalRevenue24h:
+          type: string
+        openOrders:
+          type: integer
+        totalTrades:
+          type: integer
+        totalPairs:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLog"
+
+    AdminUser:
+      type: object
+      required: [id, email, firstName, lastName, role, status, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        kycStatus:
+          type: string
+        totalVolume:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminUserList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        total:
+          type: integer
+
+    AdminUserDetail:
+      type: object
+      required: [id, email, firstName, lastName, role, status, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+        status:
+          type: string
+        kycStatus:
+          type: string
+        twoFactorEnabled:
+          type: boolean
+        totalVolume:
+          type: string
+        totalTrades:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, suspended, banned]
+        role:
+          type: string
+          enum: [user, admin]
+        kycStatus:
+          type: string
+          enum: [none, pending, approved, rejected]
+
+    AdminAnalytics:
+      type: object
+      required: [revenueChart, volumeChart, userGrowth, topPairs]
+      properties:
+        revenueChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+        volumeChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+        userGrowth:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+        topPairs:
+          type: array
+          items:
+            $ref: "#/components/schemas/PairStat"
+
+    ChartPoint:
+      type: object
+      required: [date, value]
+      properties:
+        date:
+          type: string
+        value:
+          type: string
+
+    PairStat:
+      type: object
+      required: [symbol, volume, trades, fees]
+      properties:
+        symbol:
+          type: string
+        volume:
+          type: string
+        trades:
+          type: integer
+        fees:
+          type: string
+
+    ExchangeSettings:
+      type: object
+      required: [exchangeName, maintenanceMode, registrationEnabled, tradingEnabled]
+      properties:
+        exchangeName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        maintenanceMode:
+          type: boolean
+        registrationEnabled:
+          type: boolean
+        tradingEnabled:
+          type: boolean
+        defaultMakerFee:
+          type: string
+        defaultTakerFee:
+          type: string
+        supportEmail:
+          type: ["string", "null"]
+        referralEnabled:
+          type: boolean
+        referralRewardPercent:
+          type: string
+
+    ExchangeSettingsUpdate:
+      type: object
+      properties:
+        exchangeName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        maintenanceMode:
+          type: boolean
+        registrationEnabled:
+          type: boolean
+        tradingEnabled:
+          type: boolean
+        defaultMakerFee:
+          type: string
+        defaultTakerFee:
+          type: string
+        supportEmail:
+          type: ["string", "null"]
+        referralEnabled:
+          type: boolean
+        referralRewardPercent:
+          type: string
+
+    AuditLog:
+      type: object
+      required: [id, userId, action, entity, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: ["string", "null"]
+        userEmail:
+          type: ["string", "null"]
+        action:
+          type: string
+        entity:
+          type: string
+        entityId:
+          type: ["string", "null"]
+        meta:
+          type: ["object", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    AuditLogList:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLog"
+        total:
+          type: integer
