@@ -1,0 +1,5 @@
+- [Matching Engine Architecture](matching-engine-arch.md) — in-memory order book is source of truth; engine init loads open orders from DB on startup
+- [WS Gateway](ws-gateway.md) — WebSocket at /ws path on same HTTP server; short-lived tokens via POST /api/v1/ws/token (60s TTL)
+- [Route Ordering](route-ordering.md) — static Express routes must come BEFORE dynamic /:param routes in same router to avoid shadowing
+- [Candle Upsert](candle-upsert.md) — candlesTable needs uniqueIndex on (symbol, interval, open_time) for onConflictDoUpdate in market-engine
+- [Wallet Upsert](wallet-upsert.md) — walletsTable has uniqueIndex on (user_id, coin, wallet_type) enabling atomic ON CONFLICT upserts in trade-engine

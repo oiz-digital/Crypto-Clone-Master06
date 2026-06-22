@@ -1,12 +1,12 @@
-import { pgTable, text, timestamp, uuid, decimal, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, decimal, boolean, bigint, pgEnum, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
 
 export const orderSideEnum = pgEnum("order_side", ["buy", "sell"]);
-export const orderTypeEnum = pgEnum("order_type", ["limit", "market", "stop_limit"]);
-export const orderStatusEnum = pgEnum("order_status", ["open", "partially_filled", "filled", "cancelled", "rejected"]);
-export const timeInForceEnum = pgEnum("time_in_force", ["GTC", "IOC", "FOK"]);
+export const orderTypeEnum = pgEnum("order_type", ["limit", "market", "stop_limit", "stop_market"]);
+export const orderStatusEnum = pgEnum("order_status", ["open", "partially_filled", "filled", "cancelled", "rejected", "expired"]);
+export const timeInForceEnum = pgEnum("time_in_force", ["GTC", "IOC", "FOK", "GTD", "POST_ONLY"]);
 
 export const ordersTable = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -23,10 +23,20 @@ export const ordersTable = pgTable("orders", {
   timeInForce: timeInForceEnum("time_in_force").notNull().default("GTC"),
   fee: decimal("fee", { precision: 36, scale: 18 }).notNull().default("0"),
   feeCoin: text("fee_coin").notNull().default("USDT"),
+  clientOrderId: text("client_order_id"),
+  postOnly: boolean("post_only").notNull().default(false),
+  reduceOnly: boolean("reduce_only").notNull().default(false),
+  icebergQty: decimal("iceberg_qty", { precision: 36, scale: 18 }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  sequenceId: bigint("sequence_id", { mode: "number" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-});
+}, (t) => [
+  index("orders_user_id_idx").on(t.userId),
+  index("orders_symbol_status_idx").on(t.symbol, t.status),
+  index("orders_created_at_idx").on(t.createdAt),
+]);
 
 export const tradesTable = pgTable("trades", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -40,16 +50,16 @@ export const tradesTable = pgTable("trades", {
   makerFee: decimal("maker_fee", { precision: 36, scale: 18 }).notNull().default("0"),
   takerFee: decimal("taker_fee", { precision: 36, scale: 18 }).notNull().default("0"),
   feeCoin: text("fee_coin").notNull().default("USDT"),
+  takerSide: text("taker_side"),
   executedAt: timestamp("executed_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("trades_symbol_idx").on(t.symbol),
+  index("trades_executed_at_idx").on(t.executedAt),
+]);
 
 export const insertOrderSchema = createInsertSchema(ordersTable).omit({
-  id: true,
-  executedQty: true,
-  fee: true,
-  createdAt: true,
-  updatedAt: true,
-  deletedAt: true,
+  id: true, executedQty: true, fee: true, sequenceId: true,
+  createdAt: true, updatedAt: true, deletedAt: true,
 });
 
 export type Order = typeof ordersTable.$inferSelect;

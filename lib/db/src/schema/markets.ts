@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp, uuid, decimal, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, uuid, decimal, integer, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -57,7 +57,9 @@ export const publicTradesTable = pgTable("public_trades", {
   quantity: decimal("quantity", { precision: 36, scale: 18 }).notNull(),
   side: text("side").notNull(),
   executedAt: timestamp("executed_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("pt_symbol_executed_at_idx").on(t.symbol, t.executedAt),
+]);
 
 export const candlesTable = pgTable("candles", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -70,7 +72,10 @@ export const candlesTable = pgTable("candles", {
   close: decimal("close", { precision: 36, scale: 18 }).notNull(),
   volume: decimal("volume", { precision: 36, scale: 18 }).notNull().default("0"),
   closeTime: timestamp("close_time", { withTimezone: true }).notNull(),
-});
+}, (t) => [
+  uniqueIndex("candles_symbol_interval_open_time_idx").on(t.symbol, t.interval, t.openTime),
+  index("candles_symbol_interval_idx").on(t.symbol, t.interval),
+]);
 
 export const insertCoinSchema = createInsertSchema(coinsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTradingPairSchema = createInsertSchema(tradingPairsTable).omit({ id: true, createdAt: true, updatedAt: true });

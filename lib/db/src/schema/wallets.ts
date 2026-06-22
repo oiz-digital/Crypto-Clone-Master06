@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, decimal, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, decimal, pgEnum, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -17,7 +17,10 @@ export const walletsTable = pgTable("wallets", {
   frozen: decimal("frozen", { precision: 36, scale: 18 }).notNull().default("0"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  uniqueIndex("wallets_user_coin_type_idx").on(t.userId, t.coin, t.walletType),
+  index("wallets_user_id_idx").on(t.userId),
+]);
 
 export const ledgerTable = pgTable("ledger", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -32,7 +35,10 @@ export const ledgerTable = pgTable("ledger", {
   referenceId: uuid("reference_id"),
   referenceType: text("reference_type"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("ledger_user_id_idx").on(t.userId),
+  index("ledger_created_at_idx").on(t.createdAt),
+]);
 
 export const walletTransactionsTable = pgTable("wallet_transactions", {
   id: uuid("id").primaryKey().defaultRandom(),
