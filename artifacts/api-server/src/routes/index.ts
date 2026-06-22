@@ -8,6 +8,10 @@ import orderbookRouter from "./orderbook";
 import tradeRouter from "./trade";
 import walletRouter from "./wallet";
 import adminRouter from "./admin";
+import adminMarketRouter from "./admin-market";
+import adminWalletsRouter from "./admin-wallets";
+import adminCmsRouter from "./admin-cms";
+import adminMonitoringRouter from "./admin-monitoring";
 import kycRouter from "./kyc";
 import wsRouter from "./ws";
 
@@ -22,6 +26,10 @@ router.use("/v1/orderbook", orderbookRouter);
 router.use("/v1/trade", tradeRouter);
 router.use("/v1/wallet", walletRouter);
 router.use("/v1/admin", adminRouter);
+router.use("/v1/admin/market", adminMarketRouter);
+router.use("/v1/admin/wallets", adminWalletsRouter);
+router.use("/v1/admin/cms", adminCmsRouter);
+router.use("/v1/admin/monitoring", adminMonitoringRouter);
 router.use("/v1/kyc", kycRouter);
 router.use("/v1/ws", wsRouter);
 

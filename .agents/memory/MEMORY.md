@@ -3,3 +3,4 @@
 - [Route Ordering](route-ordering.md) — static Express routes must come BEFORE dynamic /:param routes in same router to avoid shadowing
 - [Candle Upsert](candle-upsert.md) — candlesTable needs uniqueIndex on (symbol, interval, open_time) for onConflictDoUpdate in market-engine
 - [Wallet Upsert](wallet-upsert.md) — walletsTable has uniqueIndex on (user_id, coin, wallet_type) enabling atomic ON CONFLICT upserts in trade-engine
+- [Settings Cache Pattern](settings-cache.md) — all runtime config via 5s TTL cache; admin PATCH → invalidate(); no restart needed

@@ -44,6 +44,18 @@ async function getTransporter(): Promise<nodemailer.Transporter | null> {
   return cachedTransporter;
 }
 
+/** Generic test send — used by admin test-smtp route */
+export async function sendTestEmail(opts: { to: string; subject: string; html: string }): Promise<{ accepted: string[] }> {
+  const transporter = await getTransporter();
+  const config = await getSmtpConfig();
+  if (!transporter || !config) throw new Error("SMTP not configured");
+  const info = await transporter.sendMail({
+    from: `"${config.fromName}" <${config.fromEmail}>`,
+    to: opts.to, subject: opts.subject, html: opts.html,
+  });
+  return { accepted: (info.accepted ?? []).map(String) };
+}
+
 export function invalidateSmtpCache() {
   cachedTransporter = null;
   cachedSmtpConfig = null;
